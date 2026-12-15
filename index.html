@@ -21,12 +21,14 @@
 {
   "@context": "https://schema.org",
   "@type": "MedicalBusiness",
-  "name": "Tun & Sein – Praxis für Ergotherapie",
-  "image": "https://tunundsein-ergotherapie.de/assets/Praxis_Anmeldung1.webp",
+  "@id": "https://tunundsein-ergotherapie.de/#praxis",
+  "name": "Tun & Sein – Praxis für Ergotherapie und Neurofeedback",
+  "alternateName": "Tun & Sein",
   "url": "https://tunundsein-ergotherapie.de/",
+  "logo": "https://tunundsein-ergotherapie.de/assets/favicon/android-chrome-512x512.png",
+  "image": "https://tunundsein-ergotherapie.de/assets/Praxis_Anmeldung1.webp",
   "telephone": "+4917671312257",
   "email": "info@tunundsein-ergotherapie.de",
-  "priceRange": "$$",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Kölner Straße 231",
@@ -35,16 +37,91 @@
     "addressRegion": "Nordrhein-Westfalen",
     "addressCountry": "DE"
   },
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-    "opens": "08:00",
-    "closes": "18:00"
-  },
-  "medicalSpecialty": ["Ergotherapie", "Neurofeedback", "Hirnleistungstraining"],
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "opens": "08:00",
+      "closes": "13:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "opens": "14:00",
+      "closes": "18:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Friday",
+      "opens": "08:00",
+      "closes": "14:00"
+    }
+  ],
+  "medicalSpecialty": [
+    "Ergotherapie",
+    "Neurofeedback",
+    "Hirnleistungstraining"
+  ],
+  "availableService": [
+    {
+      "@type": "MedicalTherapy",
+      "name": "Ergotherapie in der Psychiatrie"
+    },
+    {
+      "@type": "MedicalTherapy",
+      "name": "Ergotherapie in der Neurologie"
+    },
+    {
+      "@type": "MedicalTherapy",
+      "name": "Ergotherapie in der Orthopädie"
+    },
+    {
+      "@type": "MedicalTherapy",
+      "name": "Handtherapie"
+    },
+    {
+      "@type": "MedicalTherapy",
+      "name": "Hirnleistungstraining"
+    },
+    {
+      "@type": "MedicalTherapy",
+      "name": "Neurofeedback"
+    }
+  ],
+  "founder": [
+    {
+      "@id": "https://tunundsein-ergotherapie.de/praxis-team.html#annika"
+    },
+    {
+      "@id": "https://tunundsein-ergotherapie.de/praxis-team.html#lisa"
+    }
+  ],
   "areaServed": {
     "@type": "City",
     "name": "Düsseldorf"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://tunundsein-ergotherapie.de/#website",
+  "name": "Tun & Sein – Praxis für Ergotherapie",
+  "url": "https://tunundsein-ergotherapie.de/",
+  "inLanguage": "de-DE",
+  "publisher": {
+    "@id": "https://tunundsein-ergotherapie.de/#praxis"
   }
 }
 </script>
