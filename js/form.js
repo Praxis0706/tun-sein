@@ -26,7 +26,8 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Wird gesendet …";
+    submitBtn.classList.add("is-loading");
+    submitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Wird gesendet …';
     clearFormStatus(form);
 
     fetch(FORM_ENDPOINT, {
@@ -39,7 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .then(function (result) {
         if (result.result === "success") {
-          showFormStatus(form, "success", "Vielen Dank! Ihre Anfrage wurde erfolgreich versendet.");
+          zeigeKontaktErfolg(form);
           form.reset();
         } else {
           showFormStatus(form, "error", "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt eine E-Mail.");
@@ -50,10 +51,37 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .finally(function () {
         submitBtn.disabled = false;
+        submitBtn.classList.remove("is-loading");
         submitBtn.textContent = originalBtnText;
       });
   });
 });
+
+// Erfolg: Formular blendet aus, an seiner Stelle erscheint der Haken (gleiche Optik wie bei der Bewerbung).
+function zeigeKontaktErfolg(form) {
+  const hoehe = form.offsetHeight;
+  const erfolg = document.createElement("div");
+  erfolg.className = "formular-erfolg kontakt-erfolg";
+  erfolg.setAttribute("role", "status");
+  erfolg.style.minHeight = Math.min(hoehe, 520) + "px";
+  erfolg.innerHTML =
+    '<div class="erfolg-haken" aria-hidden="true"><span class="erfolg-welle"></span>' +
+    '<svg viewBox="0 0 84 84" width="88" height="88"><circle cx="42" cy="42" r="38"/>' +
+    '<path d="M26 43l11 11 21-23"/></svg></div>' +
+    '<h3 tabindex="-1">Anfrage gesendet</h3>' +
+    '<p>Vielen Dank für Ihre Nachricht. Sie erhalten gleich eine Bestätigung per E-Mail, wir melden uns so bald wie möglich bei Ihnen.</p>';
+  form.style.transition = "opacity .35s ease, transform .35s ease";
+  form.style.opacity = "0";
+  form.style.transform = "translateY(-8px)";
+  setTimeout(function () {
+    form.style.display = "none";
+    form.parentNode.insertBefore(erfolg, form.nextSibling);
+    requestAnimationFrame(function () { erfolg.classList.add("sichtbar"); });
+    erfolg.querySelector("h3").focus({ preventScroll: true });
+    const oben = erfolg.getBoundingClientRect().top;
+    if (oben < 80 || oben > window.innerHeight * 0.6) erfolg.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 350);
+}
 
 function showFormStatus(form, type, message) {
   const status = document.createElement("p");
