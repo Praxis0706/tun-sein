@@ -1,0 +1,86 @@
+name: Vorschau-Links als Kommentar
+
+# Cloudflare kommentiert nur, wenn der PR beim Ende des Builds schon existiert.
+# Diese Action wartet auf den Cloudflare-Check und postet die Links, falls der Bot es nicht getan hat.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  checks: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: vorschau-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  kommentar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const sha = pr.head.sha;
+            const kurz = sha.slice(0, 7);
+            const MARKER = '<!-- vorschau-links -->';
+            const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+
+            let check;
+            for (let i = 0; i < 60; i++) {
+              const { data } = await github.rest.checks.listForRef({
+                owner, repo, ref: sha, check_name: 'Cloudflare Pages',
+              });
+              check = data.check_runs.find((c) => c.status === 'completed');
+              if (check) break;
+              await warte(15000);
+            }
+            if (!check) {
+              core.warning('Kein abgeschlossener Cloudflare-Pages-Check gefunden.');
+              return;
+            }
+
+            // Dem Cloudflare-Bot Zeit lassen, selbst zu kommentieren
+            await warte(20000);
+
+            const kommentare = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: pr.number, per_page: 100,
+            });
+            const eigener = kommentare.find((c) => c.body?.includes(MARKER));
+            const vomBot = kommentare.find(
+              (c) => c.user?.login === 'cloudflare-workers-and-pages[bot]' && c.body?.includes(kurz),
+            );
+            if (vomBot) {
+              core.info('Cloudflare hat selbst kommentiert.');
+              if (eigener) {
+                await github.rest.issues.deleteComment({ owner, repo, comment_id: eigener.id });
+              }
+              return;
+            }
+
+            const links = [...(check.output?.summary ?? '').matchAll(/href='(https:\/\/[^']+)'/g)].map((m) => m[1]);
+            const [vorschau, branch] = links;
+            const ok = check.conclusion === 'success';
+
+            const zeilen = [
+              MARKER,
+              '### Vorschau (Cloudflare Pages)',
+              '',
+              `**Commit:** \`${kurz}\``,
+              `**Status:** ${ok ? '✅ Build erfolgreich' : `❌ Build fehlgeschlagen (${check.conclusion})`}`,
+            ];
+            if (ok && vorschau) zeilen.push(`**Vorschau-Link:** ${vorschau}`);
+            if (ok && branch) zeilen.push(`**Branch-Vorschau:** ${branch}`);
+            zeilen.push('', `[Details bei Cloudflare](${check.details_url})`);
+            const body = zeilen.join('\n');
+
+            if (eigener) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: eigener.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            }
