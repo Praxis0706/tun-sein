@@ -322,14 +322,51 @@
 
   /* ---------- VERGÜTUNG ---------- */
   .verguetung{position:relative;}
-  .verg-tabs{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-bottom:44px;}
-  .verg-tab{
-    background:var(--white); border-radius:18px; padding:28px 26px;
-    border-top:4px solid var(--sage);
+  /* Flip-Cards: Vorderseite kurz, Rückseite mit Details. Beide Seiten liegen im selben Grid-Feld,
+     so bestimmt die längere Seite die Höhe und nichts springt. */
+  .flip-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-bottom:44px; align-items:stretch;}
+  .flip-card{perspective:1200px; --farbe:var(--sage);}
+  .flip-card.flip-clay{--farbe:var(--clay);}
+  .flip-card.flip-ink{--farbe:var(--ink-soft);}
+  .flip-inner{display:grid; height:100%; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.2,0,0,1);}
+  .flip-card.is-flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-face{
+    grid-area:1/1; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    display:flex; flex-direction:column; justify-content:space-between; width:100%; height:100%;
+    text-align:left; font:inherit; color:var(--ink); cursor:pointer;
+    background:var(--white); border:1px solid var(--sage-pale); border-top:5px solid var(--farbe);
+    border-radius:18px; padding:0; overflow:hidden;
+    transition:border-color .24s, transform .24s cubic-bezier(.2,0,0,1);
   }
-  .verg-tab.clay{border-top-color:var(--clay);}
-  .verg-tab h4{font-size:1.05rem; margin-bottom:.5em; font-family:'Fraunces',serif; font-weight:600;}
-  .verg-tab p{font-size:.92rem; color:var(--ink-soft); margin-bottom:0;}
+  .flip-front:hover{border-color:var(--farbe); border-top-color:var(--farbe);}
+  .flip-back{transform:rotateY(180deg); border-color:var(--farbe);}
+  .flip-face:focus-visible{outline:2px solid var(--ink); outline-offset:3px;}
+  .flip-body{display:block; padding:26px 26px 22px;}
+  .flip-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:22px;}
+  .flip-icon{display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--cream); color:var(--farbe);}
+  .flip-ink .flip-icon{color:var(--ink);}
+  .flip-pill{background:var(--cream); border-radius:999px; padding:4px 12px; font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink);}
+  .flip-clay .flip-pill{color:var(--clay-deep);}
+  .flip-title{display:block; font-family:'Fraunces',serif; font-weight:500; font-size:1.45rem; line-height:1.25; margin-bottom:.45em;}
+  .flip-title-sm{font-size:1.15rem; margin:0;}
+  .flip-text{display:block; font-size:.95rem; line-height:1.6; color:var(--ink-soft);}
+  .flip-text-sm{font-size:.9rem;}
+  .flip-close{display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--cream); flex:0 0 auto;}
+  .flip-close svg{width:16px; height:16px;}
+  .flip-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 26px; min-height:58px;
+    background:rgba(246,241,231,.7); border-top:1px solid var(--sage-pale); font-weight:600; font-size:.9rem;}
+  .flip-foot svg{color:var(--farbe); flex:0 0 auto;}
+  .flip-foot-info{justify-content:flex-start; font-weight:400; font-size:.86rem;}
+  .flip-foot-info svg{width:18px; height:18px;}
+  .flip-front:hover .flip-foot svg{transform:rotate(180deg); transition:transform .4s;}
+  @media (prefers-reduced-motion: reduce){
+    .flip-inner{transition:none;}
+    .flip-face{transition:opacity .2s;}
+    .flip-card.is-flipped .flip-inner{transform:none;}
+    .flip-back{transform:none; opacity:0;}
+    .flip-card.is-flipped .flip-back{opacity:1;}
+    .flip-card.is-flipped .flip-front{opacity:0;}
+  }
   .placeholder-note{
     background:var(--sage-pale); color:var(--ink); font-size:.82rem;
     padding:3px 10px; border-radius:6px; display:inline-block; margin-top:8px;
@@ -432,7 +469,7 @@
   }
 
   @media (max-width:900px){
-    .hero-grid, .ts-grid, .team-grid, .kontakt-grid, .verg-tabs{grid-template-columns:1fr;}
+    .hero-grid, .ts-grid, .team-grid, .kontakt-grid, .flip-grid{grid-template-columns:1fr;}
     .card{flex-basis:calc((100% - 28px) / 2);}
     .footer-grid{grid-template-columns:1fr 1fr;}
     .nav-links{display:none;}
